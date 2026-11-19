@@ -100,29 +100,64 @@ export const dashboardApi = {
 
   // Attendance Punch In
   punchIn: async (): Promise<{ message: string; record?: any }> => {
-    const res = await apiClient.post('/attendance-records/check_in/');
-    return res.data;
+    try {
+      const res = await apiClient.post('/attendance-records/check-in/');
+      return res.data;
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        const fallback = await apiClient.post('/attendance-records/check_in/');
+        return fallback.data;
+      }
+      throw err;
+    }
   },
 
   // Attendance Punch Out
   punchOut: async (): Promise<{ message: string; record?: any }> => {
-    const res = await apiClient.post('/attendance-records/check_out/');
-    return res.data;
+    try {
+      const res = await apiClient.post('/attendance-records/check-out/');
+      return res.data;
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        const fallback = await apiClient.post('/attendance-records/check_out/');
+        return fallback.data;
+      }
+      throw err;
+    }
   },
 
   // Update Task Progress
   updateTaskProgress: async (taskId: string, progressPercent: number, remarks?: string): Promise<any> => {
     if (progressPercent >= 100) {
-      const res = await apiClient.post(`/project-tasks/${taskId}/submit_for_review/`, {
-        remarks: remarks || 'Completed 100% via Mobile App',
+      try {
+        const res = await apiClient.post(`/project-tasks/${taskId}/submit-for-review/`, {
+          remarks: remarks || 'Completed 100% via Mobile App',
+        });
+        return res.data;
+      } catch (err: any) {
+        if (err?.response?.status === 404) {
+          const fallback = await apiClient.post(`/project-tasks/${taskId}/submit_for_review/`, {
+            remarks: remarks || 'Completed 100% via Mobile App',
+          });
+          return fallback.data;
+        }
+        throw err;
+      }
+    }
+    try {
+      const res = await apiClient.post(`/project-tasks/${taskId}/progress/`, {
+        progress_percent: progressPercent,
+        status: 'In Progress',
+        remarks,
       });
       return res.data;
+    } catch {
+      const fallback = await apiClient.patch(`/project-tasks/${taskId}/`, {
+        progress_percent: progressPercent,
+        status: 'In Progress',
+        remarks,
+      });
+      return fallback.data;
     }
-    const res = await apiClient.patch(`/project-tasks/${taskId}/update_progress/`, {
-      progress_percent: progressPercent,
-      status: 'In Progress',
-      remarks,
-    });
-    return res.data;
   },
 };
