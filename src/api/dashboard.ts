@@ -98,34 +98,6 @@ export const dashboardApi = {
     return res.data;
   },
 
-  // Attendance Punch In
-  punchIn: async (): Promise<{ message: string; record?: any }> => {
-    try {
-      const res = await apiClient.post('/attendance-records/check-in/');
-      return res.data;
-    } catch (err: any) {
-      if (err?.response?.status === 404) {
-        const fallback = await apiClient.post('/attendance-records/check_in/');
-        return fallback.data;
-      }
-      throw err;
-    }
-  },
-
-  // Attendance Punch Out
-  punchOut: async (): Promise<{ message: string; record?: any }> => {
-    try {
-      const res = await apiClient.post('/attendance-records/check-out/');
-      return res.data;
-    } catch (err: any) {
-      if (err?.response?.status === 404) {
-        const fallback = await apiClient.post('/attendance-records/check_out/');
-        return fallback.data;
-      }
-      throw err;
-    }
-  },
-
   // Update Task Progress
   updateTaskProgress: async (taskId: string, progressPercent: number, remarks?: string): Promise<any> => {
     if (progressPercent >= 100) {

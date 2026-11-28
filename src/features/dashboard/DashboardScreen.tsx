@@ -68,7 +68,6 @@ export const DashboardScreen: React.FC<{ onOpenMenu?: () => void }> = () => {
 
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [employeeData, setEmployeeData] = useState<EmployeeDashboardData | null>(null);
-  const [punchLoading, setPunchLoading] = useState(false);
   const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -103,19 +102,6 @@ export const DashboardScreen: React.FC<{ onOpenMenu?: () => void }> = () => {
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  const runPunch = async (kind: 'in' | 'out') => {
-    setPunchLoading(true);
-    try {
-      const res = kind === 'in' ? await dashboardApi.punchIn() : await dashboardApi.punchOut();
-      Alert.alert('Done', res.message || (kind === 'in' ? 'Punched in.' : 'Punched out.'));
-      loadData(true);
-    } catch (err: any) {
-      Alert.alert('Attendance', err?.response?.data?.error || err?.message || 'Could not record attendance.');
-    } finally {
-      setPunchLoading(false);
-    }
-  };
 
   const updateTask = async (taskId: string, pct: number) => {
     setUpdatingTaskId(taskId);
@@ -287,21 +273,7 @@ export const DashboardScreen: React.FC<{ onOpenMenu?: () => void }> = () => {
           {now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}
         </Text>
 
-        <TouchableOpacity
-          style={[styles.punchBtn, attendance?.checkIn ? styles.punchOut : styles.punchIn]}
-          onPress={() => runPunch(attendance?.checkIn ? 'out' : 'in')}
-          disabled={punchLoading}
-          activeOpacity={0.85}
-        >
-          {punchLoading ? (
-            <ActivityIndicator color={colors.textInverse} />
-          ) : (
-            <>
-              {attendance?.checkIn ? <Square size={16} color={colors.textInverse} /> : <Play size={16} color={colors.textInverse} />}
-              <Text style={styles.punchText}>{attendance?.checkIn ? 'Punch out' : 'Punch in'}</Text>
-            </>
-          )}
-        </TouchableOpacity>
+        <Text style={styles.attNote}>Attendance is recorded by the biometric machine.</Text>
 
         <View style={styles.attRow}>
           <View style={styles.attCol}>
@@ -534,19 +506,7 @@ const styles = themedStyles(() => StyleSheet.create({
   clockCard: { alignItems: 'center', marginBottom: spacing.lg, paddingVertical: spacing.xl },
   clockDate: { fontSize: 13, color: colors.textSecondary, fontWeight: '600' },
   clockTime: { fontSize: 44, fontWeight: '900', color: colors.primary, marginVertical: spacing.sm },
-  punchBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    alignSelf: 'stretch',
-    height: 50,
-    borderRadius: borderRadius.md,
-    marginTop: spacing.sm,
-  },
-  punchIn: { backgroundColor: colors.success },
-  punchOut: { backgroundColor: colors.danger },
-  punchText: { color: colors.textInverse, fontSize: 15, fontWeight: '800' },
+  attNote: { color: colors.textSecondary, fontSize: 12, textAlign: 'center', marginTop: 8 },
   attRow: {
     flexDirection: 'row',
     alignSelf: 'stretch',
