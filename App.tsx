@@ -1,22 +1,42 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, Platform, UIManager, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedSplash } from './src/components/common/AnimatedSplash';
-import { WebAppScreen } from './src/features/web/WebAppScreen';
+import { SessionProvider, useSession } from './src/shell/session';
+import { LoginScreen } from './src/shell/LoginScreen';
+import { MainScreen } from './src/shell/MainScreen';
+import { C } from './src/shell/theme';
+
+if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
+
+function Root() {
+  const { ready, user } = useSession();
+  if (!ready) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg }}>
+        <ActivityIndicator color={C.navy} />
+      </View>
+    );
+  }
+  return user ? <MainScreen /> : (
+    <>
+      <StatusBar style="light" />
+      <LoginScreen />
+    </>
+  );
+}
 
 export default function App() {
-  const [showSplash, setShowSplash] = useState(true);
-
+  const [splash, setSplash] = useState(true);
   return (
     <SafeAreaProvider>
-      <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
-        <SafeAreaView style={{ flex: 1 }}>
-          <WebAppScreen />
-        </SafeAreaView>
-        <StatusBar style="dark" />
-        {showSplash && <AnimatedSplash onFinish={() => setShowSplash(false)} />}
-      </View>
+      <SessionProvider>
+        <View style={{ flex: 1, backgroundColor: C.bg }}>
+          <Root />
+          {splash && <AnimatedSplash onFinish={() => setSplash(false)} />}
+        </View>
+      </SessionProvider>
     </SafeAreaProvider>
   );
 }

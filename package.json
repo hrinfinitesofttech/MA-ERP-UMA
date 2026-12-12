@@ -1,6 +1,6 @@
 {
   "name": "uma-erp-mobile",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "main": "index.ts",
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -25,6 +25,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -34,7 +36,8 @@
     "web": "expo start --web",
     "build:apk": "cmd /c \"set \"GRADLE_OPTS=-Dgradle.user.home=D:/.gradle -Djava.io.tmpdir=D:/Temp\" & set \"GRADLE_USER_HOME=D:\\.gradle\" & cd android && gradlew.bat assembleRelease --gradle-user-home D:\\.gradle\"",
     "build:expo": "npx eas-cli build --platform android --profile preview",
-    "build:expo:local": "npx eas-cli build --platform android --profile preview --local"
+    "build:expo:local": "npx eas-cli build --platform android --profile preview --local",
+    "lint": "expo lint"
   },
   "private": true
 }
